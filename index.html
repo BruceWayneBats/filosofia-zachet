@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1a17">
+<title>Философия — зачёт</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Философия — зачёт</h1>
+    <p class="sub" id="progressText">Загрузка…</p>
+    <div class="bar"><i id="progressBar"></i></div>
+  </div>
+</header>
+
+<nav class="days wrap" id="days" aria-label="Дни"></nav>
+
+<main class="wrap">
+
+  <div class="modes" role="tablist">
+    <button class="mode is-active" data-mode="list" role="tab" aria-selected="true">Список</button>
+    <button class="mode" data-mode="cards" role="tab" aria-selected="false">Карточки</button>
+    <button class="mode" data-mode="speech" role="tab" aria-selected="false">Речь</button>
+  </div>
+
+  <section id="listView"></section>
+
+  <section id="cardsView" hidden>
+    <div class="card-tools">
+      <label class="check"><input type="checkbox" id="onlyHard"> Только сложные</label>
+      <label class="check"><input type="checkbox" id="shuffle"> Перемешать</label>
+      <button class="ghost" id="resetDay">Сбросить отметки дня</button>
+    </div>
+
+    <div class="stage">
+      <button class="card" id="card" aria-live="polite">
+        <span class="card-side card-front" id="cardFront"></span>
+        <span class="card-side card-back" id="cardBack"></span>
+        <span class="card-hint" id="cardHint">нажми, чтобы перевернуть</span>
+      </button>
+    </div>
+
+    <div class="card-nav">
+      <button class="btn" id="prevCard" aria-label="Предыдущая карточка">←</button>
+      <span class="counter" id="cardCounter">0 / 0</span>
+      <button class="btn" id="nextCard" aria-label="Следующая карточка">→</button>
+    </div>
+
+    <div class="card-marks">
+      <button class="btn mark-hard" id="markHard">Сложно</button>
+      <button class="btn mark-good" id="markGood">Знаю</button>
+    </div>
+  </section>
+
+  <section id="speechView" hidden>
+    <p class="note">Развёрнутые ответы, которые можно проговорить вслух. Речь для защиты — вопрос 11.</p>
+    <div id="speechList"></div>
+  </section>
+
+</main>
+
+<footer class="wrap foot">
+  <p>Ключи — из методички. Прогресс хранится только в этом браузере.</p>
+</footer>
+
+<script src="data.js?v=2"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
