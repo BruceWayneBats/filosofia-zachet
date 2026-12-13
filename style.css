@@ -264,6 +264,14 @@ details.exp[open] summary::before { content: "▾ "; }
 .card.is-back .card-back { display: block; }
 .card-front { color: var(--ink); font-weight: 700; }
 .card-back { color: var(--ink); }
+/* Карточка по целому вопросу: ответ длинный, поэтому мельче и с абзацами. */
+.card.is-long .card-back {
+  font-size: .98rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  font-weight: 400;
+}
+.card.is-long .card-front { font-size: 1.05rem; }
 .card-hint {
   position: absolute;
   left: 18px;

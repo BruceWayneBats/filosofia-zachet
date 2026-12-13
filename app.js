@@ -53,16 +53,39 @@
 
   function cardId(q, i) { return q.n + ':' + i; }
 
+  // Карточка по всему вопросу: лицевая — заголовок, обратная — развёрнутый ответ.
+  function questionCardId(q) { return 'q:' + q.n; }
+
+  function isQuestionMode() { return state.mode === 'qcards'; }
+
+  // Что считаем прогрессом в текущем режиме: ключи или целые вопросы.
+  function itemIdsOf(q) {
+    if (isQuestionMode()) return [questionCardId(q)];
+    return q.keys.map(function (k, i) { return cardId(q, i); });
+  }
+
   function buildCards() {
     var list = [];
     questionsOfDay(state.day).forEach(function (q) {
+      if (isQuestionMode()) {
+        list.push({
+          id: questionCardId(q),
+          n: q.n,
+          title: q.title,
+          key: q.title,
+          answer: q.expanded,
+          long: true
+        });
+        return;
+      }
       q.keys.forEach(function (k, i) {
         list.push({
           id: cardId(q, i),
           n: q.n,
           title: q.title,
           key: k.key,
-          answer: k.answer
+          answer: k.answer,
+          long: false
         });
       });
     });
@@ -86,9 +109,9 @@
     DATA.forEach(function (d) {
       var total = 0, done = 0;
       d.questions.forEach(function (q) {
-        q.keys.forEach(function (k, i) {
+        itemIdsOf(q).forEach(function (id) {
           total++;
-          if (marks.known[cardId(q, i)]) done++;
+          if (marks.known[id]) done++;
         });
       });
       html += '<button class="day' + (state.day === d.day ? ' is-active' : '') + '" data-day="' + d.day + '">' +
@@ -100,14 +123,14 @@
   function renderProgress() {
     var total = 0, done = 0, hard = 0;
     allQuestions().forEach(function (q) {
-      q.keys.forEach(function (k, i) {
-        var id = cardId(q, i);
+      itemIdsOf(q).forEach(function (id) {
         total++;
         if (marks.known[id]) done++;
         if (marks.hard[id]) hard++;
       });
     });
-    $('progressText').textContent = 'Знаю ' + done + ' из ' + total + ' ключей' + (hard ? ' · сложных: ' + hard : '');
+    var unit = isQuestionMode() ? 'вопросов' : 'ключей';
+    $('progressText').textContent = 'Знаю ' + done + ' из ' + total + ' ' + unit + (hard ? ' · сложных: ' + hard : '');
     $('progressBar').style.width = total ? Math.round(done / total * 100) + '%' : '0%';
   }
 
@@ -153,21 +176,24 @@
       $('cardBack').textContent = '';
       $('cardCounter').textContent = '0 / 0';
       el.classList.remove('is-back');
+      el.classList.remove('is-long');
       $('cardHint').textContent = '';
       return;
     }
-    $('cardFront').textContent = c.key;
+    $('cardFront').textContent = c.long ? c.n + '. ' + c.key : c.key;
     $('cardBack').textContent = c.answer;
-    $('cardHint').textContent = c.n + '. ' + c.title;
+    $('cardHint').textContent = c.long ? 'вопрос ' + c.n + ' · нажми, чтобы перевернуть' : c.n + '. ' + c.title;
     el.classList.toggle('is-back', state.flipped);
+    el.classList.toggle('is-long', !!c.long);
     $('cardCounter').textContent = (state.index + 1) + ' / ' + state.cards.length;
     $('markGood').textContent = marks.known[c.id] ? 'Знаю ✓' : 'Знаю';
     $('markHard').textContent = marks.hard[c.id] ? 'Сложно ⚠' : 'Сложно';
   }
 
   function renderMode() {
+    var cards = state.mode === 'cards' || state.mode === 'qcards';
     $('listView').hidden = state.mode !== 'list';
-    $('cardsView').hidden = state.mode !== 'cards';
+    $('cardsView').hidden = !cards;
     $('speechView').hidden = state.mode !== 'speech';
     var btns = document.querySelectorAll('.mode');
     for (var i = 0; i < btns.length; i++) {
@@ -222,7 +248,7 @@
     var modeBtn = e.target.closest ? e.target.closest('.mode') : null;
     if (modeBtn) {
       state.mode = modeBtn.getAttribute('data-mode');
-      if (state.mode === 'cards') { buildCards(); state.index = 0; }
+      if (state.mode === 'cards' || state.mode === 'qcards') { buildCards(); state.index = 0; }
       renderAll();
       return;
     }
@@ -247,6 +273,9 @@
         delete marks.known[id];
         delete marks.hard[id];
       });
+      var qid = questionCardId(q);
+      delete marks.known[qid];
+      delete marks.hard[qid];
     });
     saveMarks();
     buildCards();
@@ -255,7 +284,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (state.mode !== 'cards') return;
+    if (state.mode !== 'cards' && state.mode !== 'qcards') return;
     if (e.key === ' ' || e.key === 'Enter') {
       if (document.activeElement && document.activeElement.tagName === 'BUTTON' &&
           document.activeElement.id !== 'card') return;
