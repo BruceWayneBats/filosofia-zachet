@@ -265,6 +265,10 @@ details.exp[open] summary::before { content: "▾ "; }
 .card-front { color: var(--ink); font-weight: 700; }
 .card-back { color: var(--ink); }
 /* Карточка по целому вопросу: ответ длинный, поэтому мельче и с абзацами. */
+.card.is-long {
+  max-height: 68vh;
+  overflow-y: auto;
+}
 .card.is-long .card-back {
   font-size: .98rem;
   line-height: 1.6;
