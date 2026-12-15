@@ -115,7 +115,7 @@
         });
       });
       html += '<button class="day' + (state.day === d.day ? ' is-active' : '') + '" data-day="' + d.day + '">' +
-        'День ' + d.day + '<small>' + done + '/' + total + '</small></button>';
+        (d.label || ('День ' + d.day)) + '<small>' + done + '/' + total + '</small></button>';
     });
     box.innerHTML = html;
   }
