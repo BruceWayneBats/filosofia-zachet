@@ -116,6 +116,7 @@ body {
   border-color: var(--ink);
 }
 .day small { opacity: .65; margin-left: 6px; }
+a.day { text-decoration: none; display: inline-block; }
 
 /* — режимы — */
 .modes {
